@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  comma-backup:
+    build: .
+    container_name: comma3x-backup
+    restart: unless-stopped
+    
+    environment:
+      - COMMA_IP=192.168.1.100  # Update with your Comma 3X IP
+      - COMMA_USER=comma
+      - COMMA_DATA_PATH=/data/media/0/realdata/
+      - BACKUP_DESTINATION=/backup/comma3x/
+      - SSH_KEY_PATH=/root/.ssh/comma_key
+      - CHECK_INTERVAL=300
+      - RSYNC_OPTIONS=-avz --progress --partial
+    
+    volumes:
+      # Mount your NAS backup directory
+      - /volume1/comma3x-backup:/backup/comma3x/
+      # Mount SSH keys directory
+      - ./ssh-keys:/root/.ssh:ro
+      # Mount logs directory
+      - ./logs:/app/logs
+    
+    networks:
+      - default
+    
+    # Ensure container has network access to find Comma 3X
+    network_mode: bridge
